@@ -1,0 +1,1528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>From Calculator to Black Hole Hunter: How Computers Transformed Astronomy</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #000;
+            color: #fff;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Loading Screen Terminal */
+        #loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+
+        #terminal {
+            width: 90%;
+            max-width: 800px;
+            background: #0a0a0a;
+            border: 2px solid #00ff00;
+            border-radius: 5px;
+            padding: 20px;
+            font-family: 'Courier New', monospace;
+            box-shadow: 0 0 40px rgba(0, 255, 0, 0.5);
+        }
+
+        #terminal-content {
+            color: #00ff00;
+            font-size: 14px;
+            line-height: 1.6;
+            text-shadow: 0 0 5px rgba(0, 255, 0, 0.5);
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        /* Scroll Progress Bar */
+        #progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #00d4ff, #ff00ff);
+            z-index: 1000;
+            transition: width 0.3s ease;
+            width: 0%;
+        }
+
+        /* Navigation Dots */
+        .nav-dots {
+            position: fixed;
+            right: 30px;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 100;
+        }
+
+        .nav-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            margin: 15px 0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .nav-dot.active {
+            background: #fff;
+            border-color: #fff;
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.8);
+        }
+
+        /* Star Field Background */
+        #stars-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 4s infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+
+        /* Sections */
+        .section {
+            min-height: 100vh;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 50px;
+        }
+
+        .content-wrapper {
+            max-width: 800px;
+            z-index: 10;
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 1s ease;
+        }
+
+        .content-wrapper.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        h1 {
+            font-size: 4rem;
+            margin-bottom: 2rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-align: center;
+        }
+
+        h2 {
+            font-size: 2.5rem;
+            margin-bottom: 1.5rem;
+            color: #00d4ff;
+            text-shadow: 0 0 30px rgba(0, 212, 255, 0.5);
+        }
+
+        .year-badge {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 5px 15px;
+            border-radius: 20px;
+            margin-bottom: 1rem;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        p {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            margin-bottom: 1.5rem;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .highlight {
+            color: #ff00ff;
+            font-weight: bold;
+        }
+
+        /* FIXED: Star Wars Crawl Sections */
+        #intro {
+            min-height: 100vh;
+            background: #090a0f;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        #intro-title, #credits {
+            min-height: 100vh;
+            background: #000;
+            perspective: 400px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        /* Dense starfield for intro/credits */
+        .star-wars-stars {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+        }
+
+        .star-wars-stars .star-point {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: starPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes starPulse {
+            0%, 100% { 
+                opacity: 0.2;
+                transform: scale(1);
+            }
+            50% { 
+                opacity: 1;
+                transform: scale(1.5);
+            }
+        }
+        
+        /* FIXED: Star Wars content wrapper with proper specificity */
+        .star-wars-section .content-wrapper {
+            transform-origin: 50% 100%;
+            transform: rotateX(20deg) translateZ(-100px) translateY(100vh);
+            opacity: 0 !important; /* Start invisible */
+            transition: none; /* No transition, use animation instead */
+            z-index: 10;
+            position: relative;
+        }
+        
+        /* FIXED: Animation trigger class */
+        .star-wars-section .content-wrapper.crawl-in {
+            animation: starWarsCrawl 3s ease-out forwards;
+            opacity: 1 !important; /* Override during animation */
+        }
+        
+        @keyframes starWarsCrawl {
+            0% {
+                transform: rotateX(20deg) translateZ(-100px) translateY(100vh);
+                opacity: 0;
+            }
+            20% {
+                opacity: 1;
+            }
+            100% {
+                transform: rotateX(20deg) translateZ(0) translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* Enhanced Earth */
+        #earth {
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle at 30% 30%, #6bb6ff, #2e5090, #1e3c72);
+            border-radius: 50%;
+            box-shadow: 
+                0 0 100px rgba(74, 144, 226, 0.8),
+                inset -30px -30px 60px rgba(0, 0, 0, 0.8),
+                inset 20px 20px 40px rgba(135, 206, 250, 0.3);
+            animation: rotateClockwise 60s linear infinite;
+            right: 100px;
+            top: 50%;
+            transform: translateY(-50%);
+            overflow: hidden;
+        }
+
+        #earth::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 25% 35%, rgba(255, 255, 255, 0.15), transparent 30%),
+                radial-gradient(circle at 75% 65%, rgba(255, 255, 255, 0.08), transparent 40%);
+            border-radius: 50%;
+            animation: clouds 80s linear infinite reverse;
+        }
+
+        #earth::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(ellipse at top, transparent 40%, rgba(135, 206, 250, 0.1) 100%);
+            border-radius: 50%;
+        }
+
+        @keyframes rotateClockwise {
+            from { transform: translateY(-50%) rotate(0deg); }
+            to { transform: translateY(-50%) rotate(360deg); }
+        }
+
+        @keyframes clouds {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .formula-trail {
+            position: absolute;
+            color: #00ff88;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            opacity: 0;
+            animation: formulaFloat 8s linear infinite;
+            text-shadow: 0 0 10px rgba(0, 255, 136, 0.8);
+            pointer-events: none;
+        }
+
+        @keyframes formulaFloat {
+            0% {
+                transform: translateX(0) translateY(0) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 0.3;
+            }
+            100% {
+                transform: translateX(-500px) translateY(30px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* CCD Detector */
+        #ccd-detector {
+            position: absolute;
+            width: 200px;
+            height: 150px;
+            left: 150px;
+            bottom: 30%;
+            transform-style: preserve-3d;
+        }
+
+        #ccd-detector::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 60px;
+            bottom: 0;
+            background: linear-gradient(90deg, #2a2a2a, #4a4a4a, #2a2a2a);
+            border: 2px solid #666;
+            border-radius: 5px;
+            box-shadow: 
+                0 5px 20px rgba(0, 0, 0, 0.5),
+                inset 0 1px 3px rgba(255, 255, 255, 0.1);
+        }
+
+        .photon {
+            position: absolute;
+            width: 3px;
+            height: 15px;
+            background: linear-gradient(to bottom, transparent, #00ffff, #ffffff);
+            left: 50%;
+            top: -200px;
+            animation: photonFall 2s linear infinite;
+            filter: blur(0.5px);
+        }
+
+        @keyframes photonFall {
+            0% {
+                transform: translateY(0) translateX(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(250px) translateX(var(--drift, 0));
+                opacity: 0;
+            }
+        }
+
+        .ccd-pulse {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(0, 255, 255, 0.8), transparent);
+            pointer-events: none;
+            animation: ripple 1s ease-out forwards;
+        }
+
+        @keyframes ripple {
+            0% {
+                transform: scale(0);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(4);
+                opacity: 0;
+            }
+        }
+
+        /* Hubble Telescope Bouncing Animation */
+        #hubble-telescope {
+            position: absolute;
+            width: 100px;
+            height: 50px;
+            top: 20%;
+            left: -120px;
+            animation: hubbleBounce 15s linear infinite;
+            z-index: 5;
+        }
+
+        #hubble-telescope .body {
+            position: absolute;
+            width: 60px;
+            height: 30px;
+            background: linear-gradient(135deg, #e0e0e0 0%, #9e9e9e 50%, #757575 100%);
+            border-radius: 15px;
+            left: 20px;
+            top: 10px;
+            box-shadow: 
+                0 3px 15px rgba(0,0,0,0.6),
+                inset 0 1px 2px rgba(255,255,255,0.3);
+        }
+
+        #hubble-telescope .body::before {
+            content: '';
+            position: absolute;
+            width: 15px;
+            height: 15px;
+            background: #333;
+            border-radius: 50%;
+            right: -5px;
+            top: 50%;
+            transform: translateY(-50%);
+            box-shadow: inset 0 0 5px rgba(0,0,0,0.8);
+        }
+
+        #hubble-telescope .solar-panel {
+            position: absolute;
+            background: linear-gradient(45deg, #1565c0 0%, #0d47a1 50%, #01579b 100%);
+            border: 1px solid #004d8c;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+        }
+
+        #hubble-telescope .solar-panel.left {
+            width: 25px;
+            height: 40px;
+            left: 0;
+            top: 5px;
+            border-radius: 3px;
+        }
+
+        #hubble-telescope .solar-panel.right {
+            width: 25px;
+            height: 40px;
+            right: 0;
+            top: 5px;
+            border-radius: 3px;
+        }
+
+        #hubble-telescope .solar-panel::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                0deg,
+                transparent,
+                transparent 3px,
+                rgba(255,255,255,0.1) 3px,
+                rgba(255,255,255,0.1) 4px
+            );
+        }
+
+        @keyframes hubbleBounce {
+            0% {
+                left: -120px;
+                top: 20%;
+                transform: rotate(10deg);
+            }
+            25% {
+                left: calc(100% - 100px);
+                top: 60%;
+                transform: rotate(-5deg);
+            }
+            50% {
+                left: -120px;
+                top: 40%;
+                transform: rotate(15deg);
+            }
+            75% {
+                left: calc(100% - 100px);
+                top: 30%;
+                transform: rotate(-10deg);
+            }
+            100% {
+                left: -120px;
+                top: 20%;
+                transform: rotate(10deg);
+            }
+        }
+
+        /* VLA Radio Telescope - Removed */
+
+        /* Neural Network Visualization */
+        #neural-network {
+            position: absolute;
+            width: 500px;
+            height: 300px;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 5;
+        }
+
+        .neural-node {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(0, 212, 255, 0.5);
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .neural-node.active {
+            background: radial-gradient(circle, rgba(0, 212, 255, 0.8), rgba(0, 212, 255, 0.2));
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.8);
+            border-color: #00d4ff;
+        }
+
+        .neural-connection {
+            position: absolute;
+            height: 2px;
+            background: rgba(0, 212, 255, 0.2);
+            transform-origin: left center;
+            transition: all 0.3s ease;
+        }
+
+        .neural-connection.active {
+            background: linear-gradient(90deg, rgba(0, 212, 255, 0.8), rgba(0, 212, 255, 0.2));
+            box-shadow: 0 0 10px rgba(0, 212, 255, 0.6);
+            animation: signalFlow 0.5s ease-out;
+        }
+
+        @keyframes signalFlow {
+            0% {
+                background: linear-gradient(90deg, rgba(0, 212, 255, 1) 0%, rgba(0, 212, 255, 0.2) 10%, rgba(0, 212, 255, 0.1) 100%);
+            }
+            100% {
+                background: linear-gradient(90deg, rgba(0, 212, 255, 0.1) 0%, rgba(0, 212, 255, 0.2) 90%, rgba(0, 212, 255, 1) 100%);
+            }
+        }
+
+        .data-stream {
+            position: absolute;
+            width: 2px;
+            height: 100px;
+            background: linear-gradient(to bottom, transparent, #00ff88, transparent);
+            animation: dataFlow 2s linear infinite;
+            left: 50%;
+            top: 100%;
+        }
+
+        @keyframes dataFlow {
+            from { 
+                transform: translateY(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            to { 
+                transform: translateY(200px);
+                opacity: 0;
+            }
+        }
+
+        #galaxy {
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            right: 150px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        #galaxy::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(ellipse at center, 
+                rgba(255, 255, 255, 0.9) 0%, 
+                rgba(150, 150, 255, 0.4) 30%,
+                rgba(100, 100, 200, 0.2) 50%,
+                transparent 70%);
+            border-radius: 50%;
+            animation: spiral 20s linear infinite;
+            filter: blur(2px);
+        }
+
+        #galaxy::after {
+            content: '';
+            position: absolute;
+            width: 80%;
+            height: 80%;
+            left: 10%;
+            top: 10%;
+            background: radial-gradient(ellipse at center,
+                transparent 30%,
+                rgba(255, 255, 255, 0.1) 40%,
+                transparent 50%);
+            border-radius: 50%;
+            animation: spiral 15s linear infinite reverse;
+        }
+
+        @keyframes spiral {
+            from { transform: rotate(0deg) scale(1); }
+            50% { transform: rotate(180deg) scale(1.1); }
+            to { transform: rotate(360deg) scale(1); }
+        }
+
+        #blackhole {
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        #blackhole::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, 
+                #000000 0%,
+                #000000 25%,
+                transparent 26%,
+                transparent 30%,
+                #ff6600 31%, 
+                #ffaa00 35%, 
+                #ffdd00 38%,
+                transparent 42%);
+            border-radius: 50%;
+            animation: blackholePulse 3s ease-in-out infinite;
+            box-shadow: 
+                0 0 100px rgba(255, 102, 0, 0.8),
+                inset 0 0 50px rgba(0, 0, 0, 1);
+        }
+
+        #blackhole::after {
+            content: '';
+            position: absolute;
+            width: 120%;
+            height: 40%;
+            left: -10%;
+            top: 30%;
+            border: 3px solid rgba(255, 170, 0, 0.6);
+            border-radius: 50%;
+            transform: rotateX(75deg);
+            animation: diskRotate 4s linear infinite;
+        }
+
+        @keyframes diskRotate {
+            from { transform: rotateX(75deg) rotateZ(0deg); }
+            to { transform: rotateX(75deg) rotateZ(360deg); }
+        }
+
+        @keyframes blackholePulse {
+            0%, 100% { 
+                transform: scale(1);
+                filter: brightness(1);
+            }
+            50% { 
+                transform: scale(1.05);
+                filter: brightness(1.2);
+            }
+        }
+
+        #deepspace-section {
+            background: radial-gradient(ellipse at top right, 
+                rgba(138, 43, 226, 0.1) 0%, 
+                transparent 50%),
+                radial-gradient(ellipse at bottom left, 
+                rgba(255, 0, 150, 0.1) 0%, 
+                transparent 50%);
+        }
+
+        #blackhole-section {
+            background: radial-gradient(circle at center,
+                transparent 20%,
+                rgba(255, 100, 0, 0.05) 40%,
+                rgba(255, 0, 0, 0.02) 60%,
+                transparent 80%);
+        }
+
+        @keyframes shoot {
+            from {
+                transform: translateX(0) translateY(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(-500px) translateY(500px);
+                opacity: 0;
+            }
+        }
+
+        .shooting-star {
+            position: fixed;
+            width: 2px;
+            height: 2px;
+            background: white;
+            box-shadow: 0 0 10px white;
+            animation: shoot 3s linear infinite;
+        }
+
+        .scroll-hint {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            animation: bounce 2s infinite;
+            text-align: center;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(10px); }
+        }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 2.5rem; }
+            h2 { font-size: 1.8rem; }
+            .section { padding: 30px 20px; }
+            .nav-dots { right: 15px; }
+            #earth, #galaxy, #blackhole { width: 200px; height: 200px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loader">
+        <div id="terminal">
+            <div id="terminal-content"></div>
+        </div>
+    </div>
+
+    <!-- Progress Bar -->
+    <div id="progress-bar"></div>
+
+    <!-- Navigation Dots -->
+    <div class="nav-dots">
+        <div class="nav-dot active" data-section="0"></div>
+        <div class="nav-dot" data-section="1"></div>
+        <div class="nav-dot" data-section="2"></div>
+        <div class="nav-dot" data-section="3"></div>
+        <div class="nav-dot" data-section="4"></div>
+        <div class="nav-dot" data-section="5"></div>
+        <div class="nav-dot" data-section="6"></div>
+        <div class="nav-dot" data-section="7"></div>
+        <div class="nav-dot" data-section="8"></div>
+    </div>
+
+    <!-- Star Field -->
+    <div id="stars-container"></div>
+
+    <!-- SECTION 0: Scroll Prompt -->
+    <section class="section" id="intro">
+        <div class="content-wrapper" style="text-align: center;">
+            <div class="scroll-hint" style="position: relative; animation: bounce 2s infinite;">
+                <p style="font-size: 1.2rem; opacity: 0.9; margin-bottom: 20px;">Scroll to begin your journey</p>
+                <div style="width: 30px; height: 30px; border-right: 2px solid #fff; border-bottom: 2px solid #fff; transform: rotate(45deg); margin: 0 auto; opacity: 0.7;"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 0.5: Title with Star Wars Crawl - FIXED -->
+    <section class="section star-wars-section" id="intro-title">
+        <div class="star-wars-stars"></div>
+        <div class="content-wrapper">
+            <h1>From Calculator to Black Hole Hunter</h1>
+            <p style="text-align: center; font-size: 1.3rem; opacity: 0.9;">How We Engineered Our Way to the Stars</p>
+            <p style="text-align: center; margin-top: 3rem;">Picture this: You're an astronomer in 1955, armed with nothing but pencil, paper, and a slide rule. Every calculation about stellar evolution requires months of painstaking work. Want to model how a star dies? Better clear your calendar for the next year.</p>
+            <p style="text-align: center;">Then computers arrived, and everything changed. This is the story of how we went from struggling to calculate a single star's evolution to photographing black holes themselves.</p>
+        </div>
+    </section>
+
+    <!-- SECTION 1: Earth 1959 -->
+    <section class="section" id="earth-section">
+        <div id="earth"></div>
+        <div class="content-wrapper">
+            <span class="year-badge">1959</span>
+            <h2>The First Digital Astronomer</h2>
+            <p>Deep in the basement of UC Berkeley's astronomy building, a <span class="highlight">UNIVAC computer</span>—the size of an entire room—hummed with purpose. Louis Henyey and his team had just achieved something revolutionary: they'd taught a machine to be an astronomer.</p>
+            
+            <p>For the first time in history, a computer was calculating how stars evolve. What once took human "computers" (yes, that was a job title) months of painstaking arithmetic, the UNIVAC could do in hours. The machine traced stellar lifecycles from birth to death, revealing patterns invisible to human calculation.</p>
+            
+            <p>"We can now evolve a star from the main sequence to the giant branch in about 40 minutes of machine time," Henyey reported. This wasn't just faster—it was transformative. Suddenly, astronomers could test hundreds of theories about stellar physics, compare models with observations, and understand the cosmos in ways previously impossible.</p>
+            
+            <p>The digital revolution in astronomy had begun, starting with a single computer in a Berkeley basement, its magnetic drums spinning with the secrets of distant suns.</p>
+        </div>
+    </section>
+
+    <!-- SECTION 2: Near Earth Orbit 1987 -->
+    <section class="section" id="orbit-section">
+        <div id="ccd-detector"></div>
+        <div class="content-wrapper">
+            <span class="year-badge">1987</span>
+            <h2>Eyes Go Digital</h2>
+            <p>In a clean room at NASA's Jet Propulsion Laboratory, engineer James Janesick held a small silicon chip up to the light. This <span class="highlight">Charge-Coupled Device (CCD)</span> would soon replace photographic plates that astronomers had used for over a century.</p>
+            
+            <p>The transformation was staggering. Where photographic plates captured maybe 2% of incoming light, CCDs grabbed 90%. They could detect single photons, measure their exact arrival time, and immediately convert starlight into digital data. No more hours in darkrooms, no more subjective measurements with microscopes.</p>
+            
+            <p>"CCDs are to astronomy what the printing press was to literacy," one astronomer declared. Every major telescope rushed to go digital. The Hubble Space Telescope, launching just three years later, would carry CCDs as its primary eyes—800 times more sensitive than the human eye.</p>
+            
+            <p>But this wasn't just about sensitivity. Digital detectors meant instant data transmission from space, automated analysis, and the ability to see wavelengths invisible to both eye and film. The universe suddenly became readable in a new language: binary code streaming from silicon sensors to waiting computers on Earth.</p>
+        </div>
+    </section>
+
+    <!-- SECTION 3: Solar System 2007 -->
+    <section class="section" id="solar-section">
+        <div id="hubble-telescope">
+            <div class="solar-panel left"></div>
+            <div class="body"></div>
+            <div class="solar-panel right"></div>
+        </div>
+        <div class="content-wrapper">
+            <span class="year-badge">2007</span>
+            <h2>When Telescopes Became Supercomputers</h2>
+            <p>Anton Koekemoer stared at his screen at the Space Telescope Science Institute. The <span class="highlight">Hubble COSMOS survey</span> had just captured the largest deep-field image ever taken—2 square degrees of sky containing over 2 million galaxies. The raw data alone filled 3.5 terabytes.</p>
+            
+            <p>This wasn't just photography anymore. Each Hubble image required sophisticated algorithms to remove cosmic ray hits, correct for telescope drift, align multiple exposures, and calibrate colors across different filters. The telescope had become inseparable from its computational pipeline.</p>
+            
+            <p>"We're not just collecting light anymore," Koekemoer explained. "We're running massive parallel processing operations. Each pixel goes through hundreds of computational steps before it becomes scientifically useful."</p>
+            
+            <p>The numbers were mind-bending: 575 Hubble orbits, 1,000 hours of observations, producing data that would take a single computer 4 years to process. Instead, distributed computing clusters crunched through it in weeks. Astronomy had entered the age of Big Data, where discoveries emerged not from eyepieces but from algorithms mining vast digital archives.</p>
+        </div>
+    </section>
+
+    <!-- SECTION 4: Galaxy Scale 2011 -->
+    <section class="section" id="galaxy-section">
+        <div id="galaxy"></div>
+        <div class="content-wrapper">
+            <span class="year-badge">2011</span>
+            <h2>Teaching Old Telescopes New Tricks</h2>
+            <p>In the New Mexico desert, 27 massive radio dishes underwent a digital brain transplant. The <span class="highlight">Very Large Array (VLA)</span>, built in the 1970s, was getting a supercomputer upgrade that would transform it into an entirely new instrument.</p>
+            
+            <p>Rick Perley, leading the upgrade, watched as the new WIDAR correlator came online. This refrigerator-sized supercomputer performed 10 quadrillion operations per second, combining signals from all 27 antennas in real-time. It was like giving the telescope a brain that could think at the speed of light.</p>
+            
+            <p>"The original VLA had about as much computing power as a modern smartphone," Perley noted. "WIDAR has the equivalent of 10,000 high-end laptops working in perfect synchronization."</p>
+            
+            <p>The transformation was immediate and dramatic. Resolution improved by a factor of 10. Sensitivity increased 40-fold. The telescope could now observe multiple objects simultaneously, automatically adjust for atmospheric distortion, and even compensate for the Earth's rotation in real-time.</p>
+        </div>
+    </section>
+
+    <!-- SECTION 5: Deep Space 2018 -->
+    <section class="section" id="deepspace-section">
+        <div id="neural-network"></div>
+        <div class="content-wrapper">
+            <span class="year-badge">2018</span>
+            <h2>When Computers Started Thinking</h2>
+            <p>At UC Santa Cruz, Brant Robertson watched his <span class="highlight">neural network</span> classify its millionth galaxy. In seconds, the AI had done what would have taken human astronomers years. But this was just the beginning.</p>
+            
+            <p>Machine learning was revolutionizing every aspect of astronomy. AI systems were discovering supernovae before human eyes could spot them, finding patterns in cosmic data that humans never noticed, and even predicting where to point telescopes for maximum scientific return.</p>
+            
+            <p>"We've entered an era where our algorithms are making discoveries autonomously," Robertson explained. "The computer isn't just a tool anymore—it's becoming a colleague."</p>
+            
+            <p>The Zwicky Transient Facility was processing 4 terabytes of data nightly, using machine learning to identify interesting objects among millions of stars. The Large Synoptic Survey Telescope, preparing to come online, would generate 30 terabytes every night—impossible to analyze without AI assistance.</p>
+        </div>
+    </section>
+
+    <!-- SECTION 6: Black Hole 2021 -->
+    <section class="section" id="blackhole-section">
+        <div id="blackhole"></div>
+        <div class="content-wrapper">
+            <span class="year-badge">2021</span>
+            <h2>Imaging the Impossible</h2>
+            <p>Katie Bouman's algorithm was about to reveal something no human had ever seen: the shadow of a <span class="highlight">black hole</span>. The Event Horizon Telescope—eight radio observatories scattered across Earth—had collected 5 petabytes of data. Now computers would transform that data into an image.</p>
+            
+            <p>This wasn't traditional photography. The telescopes were separated by thousands of miles, their data arriving at different times, distorted by Earth's atmosphere and rotation. Bouman's CHIRP algorithm had to reconstruct an image from incomplete, noisy data—like trying to recognize a song when you can only hear a few random notes.</p>
+            
+            <p>"We're not just processing data," Bouman explained. "We're solving an inverse problem, using computational techniques to infer what the black hole must look like based on the limited data we can collect."</p>
+            
+            <p>The computational challenge was staggering. Hundreds of astronomers ran different algorithms, cross-checking results, using machine learning to fill gaps. When the image finally emerged—that glowing orange ring around infinite darkness—it validated not just Einstein's theories, but the power of computational astronomy.</p>
+        </div>
+    </section>
+
+    <!-- SECTION 7: The Unknown / Credits - FIXED with Star Wars Crawl -->
+    <section class="section star-wars-section" id="credits">
+        <div class="star-wars-stars"></div>
+        <div class="content-wrapper">
+            <h2>Into the Unknown</h2>
+            <p>As you fall past the event horizon, where space and time lose meaning, consider how far we've traveled—not just through space, but through capability.</p>
+            
+            <p>From a room-sized UNIVAC calculating stellar evolution to planet-sized telescope arrays imaging black holes, computers haven't just accelerated astronomy—they've fundamentally transformed what it means to explore the universe.</p>
+            
+            <p>Today's astronomers are as much data scientists as stargazers. Tomorrow's discoveries will emerge from quantum computers modeling dark matter, AI systems discovering new physics, and computational techniques we haven't yet imagined.</p>
+            
+            <p>The cosmos remains vast and mysterious. But armed with silicon and software, algorithms and artificial intelligence, we're decoding its secrets at exponential speed.</p>
+            
+            <p style="margin-top: 3rem; font-style: italic;">The journey continues. The only limit is our imagination—and our processing power.</p>
+        </div>
+    </section>
+
+    <script>
+        // Enhanced terminal boot animation with character typing
+        (function() {
+            console.log('Starting cosmic journey...');
+            
+            const terminalContent = document.getElementById('terminal-content');
+            const loader = document.getElementById('loader');
+            
+            if (!terminalContent || !loader) {
+                console.error('Required elements not found');
+                return;
+            }
+            
+            // Create blinking cursor
+            const cursor = document.createElement('span');
+            cursor.innerHTML = '_';
+            cursor.style.animation = 'blink 1s infinite';
+            
+            // Add cursor blink animation
+            const style = document.createElement('style');
+            style.textContent = '@keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }';
+            document.head.appendChild(style);
+            
+            let fullText = '';
+            
+            // Terminal boot sequence with typing effect
+            function typeText(text, callback, speed = 30) {
+                let index = 0;
+                terminalContent.innerHTML = fullText;
+                
+                function typeChar() {
+                    if (index < text.length) {
+                        fullText += text[index];
+                        terminalContent.innerHTML = fullText + '<span style="animation: blink 1s infinite;">_</span>';
+                        index++;
+                        setTimeout(typeChar, speed);
+                    } else {
+                        fullText += '\n';
+                        terminalContent.innerHTML = fullText;
+                        if (callback) callback();
+                    }
+                }
+                typeChar();
+            }
+            
+            // Boot sequence with varied typing speeds
+            const bootSequence = [
+                { text: 'COSMIC ASTRONOMY SYSTEM v4.2.1', speed: 20 },
+                { text: '==========================================', speed: 5 },
+                { text: '', speed: 0 },
+                { text: 'System initialized: ', speed: 30, noNewline: true },
+                { text: 'OK', speed: 10, color: '#00ff00', delay: 200 },
+                { text: 'Loading kernel modules: ', speed: 30, noNewline: true },
+                { text: 'OK', speed: 10, color: '#00ff00', delay: 300 },
+                { text: 'Detecting telescopes: ', speed: 30, noNewline: true },
+                { text: '8 FOUND', speed: 10, color: '#00ff00', delay: 400 },
+                { text: 'Establishing data links: ', speed: 30, noNewline: true },
+                { text: 'CONNECTED', speed: 10, color: '#00ff00', delay: 500 },
+                { text: '', speed: 0 },
+                { text: 'cosmic_user@observatory:~$ ', speed: 20, noNewline: true, delay: 500 },
+                { text: 'journey --start --mode=cosmic_history', speed: 50, command: true, delay: 1000 },
+                { text: '', speed: 0 },
+                { text: 'Initializing Cosmic Journey Framework...', speed: 20, delay: 200 },
+                { text: 'Loading astronomical data (1959-2021)...', speed: 20 },
+                { text: 'Calibrating space-time coordinates...', speed: 20 },
+                { text: 'Rendering stellar environments...', speed: 20 },
+                { text: 'Establishing quantum entanglement with black hole...', speed: 15 },
+                { text: '', speed: 0 },
+                { text: '✓ COSMIC JOURNEY INITIALIZED', speed: 30, color: '#00ff00', glow: true, delay: 500 },
+                { text: '', speed: 0 },
+                { text: 'Launching in ', speed: 40, noNewline: true },
+                { text: '3', speed: 0, delay: 1000, noNewline: true },
+                { text: '... ', speed: 0, delay: 1000, noNewline: true },
+                { text: '2', speed: 0, delay: 1000, noNewline: true },
+                { text: '... ', speed: 0, delay: 1000, noNewline: true },
+                { text: '1', speed: 0, delay: 1000, noNewline: true },
+                { text: '...', speed: 0, delay: 1000 }
+            ];
+            
+            let sequenceIndex = 0;
+            
+            function processSequence() {
+                if (sequenceIndex < bootSequence.length) {
+                    const item = bootSequence[sequenceIndex];
+                    
+                    setTimeout(function() {
+                        if (item.text === '') {
+                            fullText += '\n';
+                            terminalContent.innerHTML = fullText;
+                            sequenceIndex++;
+                            processSequence();
+                        } else {
+                            let textToType = item.text;
+                            
+                            if (item.color) {
+                                textToType = '<span style="color: ' + item.color + '">' + textToType + '</span>';
+                            }
+                            if (item.glow) {
+                                textToType = '<span style="text-shadow: 0 0 10px rgba(0, 255, 0, 0.8);">' + textToType + '</span>';
+                            }
+                            
+                            // Simple character by character typing
+                            let charIndex = 0;
+                            const originalText = item.text;
+                            
+                            function addChar() {
+                                if (charIndex < originalText.length) {
+                                    fullText += originalText[charIndex];
+                                    let displayContent = fullText;
+                                    
+                                    // Apply color to the completed text if needed
+                                    if (item.color && charIndex === originalText.length - 1) {
+                                        const lines = fullText.split('\n');
+                                        const lastLine = lines[lines.length - 1];
+                                        const coloredPart = lastLine.substring(lastLine.length - originalText.length);
+                                        lines[lines.length - 1] = lastLine.substring(0, lastLine.length - originalText.length) + 
+                                            '<span style="color: ' + item.color + '">' + coloredPart + '</span>';
+                                        displayContent = lines.join('\n');
+                                    }
+                                    
+                                    terminalContent.innerHTML = displayContent + '<span style="animation: blink 1s infinite;">_</span>';
+                                    charIndex++;
+                                    setTimeout(addChar, item.speed || 30);
+                                } else {
+                                    if (!item.noNewline) {
+                                        fullText += '\n';
+                                    }
+                                    terminalContent.innerHTML = fullText;
+                                    sequenceIndex++;
+                                    processSequence();
+                                }
+                            }
+                            
+                            addChar();
+                        }
+                    }, item.delay || 50);
+                } else {
+                    // Boot complete, fade out
+                    setTimeout(function() {
+                        loader.style.opacity = '0';
+                        setTimeout(function() {
+                            loader.style.display = 'none';
+                        }, 1000);
+                    }, 500);
+                }
+            }
+            
+            setTimeout(function() {
+                processSequence();
+            }, 500);
+            
+            // Create enhanced star field with different layers
+            const starsContainer = document.getElementById('stars-container');
+            
+            // Create multiple star layers for parallax
+            for (let layer = 0; layer < 3; layer++) {
+                const layerDiv = document.createElement('div');
+                layerDiv.className = 'star-layer';
+                layerDiv.style.position = 'fixed';
+                layerDiv.style.width = '100%';
+                layerDiv.style.height = '100%';
+                layerDiv.style.top = '0';
+                layerDiv.style.left = '0';
+                layerDiv.setAttribute('data-speed', 0.5 + layer * 0.3);
+                
+                // Add stars to this layer
+                const starCount = 50 + layer * 30;
+                for (let i = 0; i < starCount; i++) {
+                    const star = document.createElement('div');
+                    star.className = 'star';
+                    star.style.width = (1 + layer) + 'px';
+                    star.style.height = star.style.width;
+                    star.style.left = Math.random() * 100 + '%';
+                    star.style.top = Math.random() * 100 + '%';
+                    star.style.animationDelay = Math.random() * 4 + 's';
+                    star.style.opacity = 0.3 + layer * 0.2;
+                    layerDiv.appendChild(star);
+                }
+                starsContainer.appendChild(layerDiv);
+            }
+            
+            // Create dense starfield for Star Wars sections
+            function createStarWarsStars() {
+                const starWarsSections = document.querySelectorAll('.star-wars-stars');
+                starWarsSections.forEach(function(container) {
+                    // Create a dense field of stars
+                    for (let i = 0; i < 200; i++) {
+                        const star = document.createElement('div');
+                        star.className = 'star-point';
+                        star.style.width = Math.random() * 3 + 1 + 'px';
+                        star.style.height = star.style.width;
+                        star.style.left = Math.random() * 100 + '%';
+                        star.style.top = Math.random() * 100 + '%';
+                        star.style.animationDelay = Math.random() * 3 + 's';
+                        star.style.animationDuration = (2 + Math.random() * 3) + 's';
+                        container.appendChild(star);
+                    }
+                });
+            }
+            createStarWarsStars();
+            
+            // Create Neural Network Visualization
+            function createNeuralNetwork() {
+                const network = document.getElementById('neural-network');
+                if (!network) return;
+                
+                const layers = [4, 6, 6, 3]; // nodes per layer
+                const nodes = [];
+                const connections = [];
+                
+                // Create nodes
+                layers.forEach(function(nodeCount, layerIndex) {
+                    const layerNodes = [];
+                    const x = (layerIndex / (layers.length - 1)) * 400 + 50;
+                    
+                    for (let i = 0; i < nodeCount; i++) {
+                        const y = ((i + 1) / (nodeCount + 1)) * 250 + 25;
+                        const node = document.createElement('div');
+                        node.className = 'neural-node';
+                        node.style.left = x + 'px';
+                        node.style.top = y + 'px';
+                        node.dataset.layer = layerIndex;
+                        node.dataset.index = i;
+                        network.appendChild(node);
+                        layerNodes.push({element: node, x: x, y: y});
+                    }
+                    nodes.push(layerNodes);
+                });
+                
+                // Create connections
+                for (let l = 0; l < nodes.length - 1; l++) {
+                    const currentLayer = nodes[l];
+                    const nextLayer = nodes[l + 1];
+                    
+                    currentLayer.forEach(function(fromNode) {
+                        nextLayer.forEach(function(toNode) {
+                            const connection = document.createElement('div');
+                            connection.className = 'neural-connection';
+                            
+                            const dx = toNode.x - fromNode.x;
+                            const dy = toNode.y - fromNode.y;
+                            const length = Math.sqrt(dx * dx + dy * dy);
+                            const angle = Math.atan2(dy, dx) * 180 / Math.PI;
+                            
+                            connection.style.width = length + 'px';
+                            connection.style.left = fromNode.x + 10 + 'px';
+                            connection.style.top = fromNode.y + 10 + 'px';
+                            connection.style.transform = 'rotate(' + angle + 'deg)';
+                            connection.dataset.from = l + '-' + currentLayer.indexOf(fromNode);
+                            connection.dataset.to = (l + 1) + '-' + nextLayer.indexOf(toNode);
+                            
+                            network.appendChild(connection);
+                            connections.push({
+                                element: connection,
+                                from: fromNode,
+                                to: toNode,
+                                fromIndex: l + '-' + currentLayer.indexOf(fromNode),
+                                toIndex: (l + 1) + '-' + nextLayer.indexOf(toNode)
+                            });
+                        });
+                    });
+                }
+                
+                // Animate the network
+                function animateNetwork() {
+                    // Reset all
+                    document.querySelectorAll('.neural-node').forEach(function(node) {
+                        node.classList.remove('active');
+                    });
+                    document.querySelectorAll('.neural-connection').forEach(function(conn) {
+                        conn.classList.remove('active');
+                    });
+                    
+                    // Randomly activate input nodes
+                    const activeInputs = [];
+                    nodes[0].forEach(function(node, index) {
+                        if (Math.random() > 0.5) {
+                            activeInputs.push(index);
+                            setTimeout(function() {
+                                node.element.classList.add('active');
+                            }, index * 100);
+                        }
+                    });
+                    
+                    // Propagate through network
+                    let delay = 500;
+                    for (let layer = 0; layer < nodes.length - 1; layer++) {
+                        const currentLayer = nodes[layer];
+                        const nextLayer = nodes[layer + 1];
+                        
+                        // Activate connections and next layer nodes
+                        setTimeout(function() {
+                            connections.forEach(function(conn) {
+                                const fromParts = conn.fromIndex.split('-');
+                                const toParts = conn.toIndex.split('-');
+                                
+                                if (parseInt(fromParts[0]) === layer) {
+                                    if (layer === 0 && activeInputs.includes(parseInt(fromParts[1]))) {
+                                        conn.element.classList.add('active');
+                                        setTimeout(function() {
+                                            nodes[parseInt(toParts[0])][parseInt(toParts[1])].element.classList.add('active');
+                                        }, 200);
+                                    } else if (layer > 0 && Math.random() > 0.6) {
+                                        conn.element.classList.add('active');
+                                        setTimeout(function() {
+                                            nodes[parseInt(toParts[0])][parseInt(toParts[1])].element.classList.add('active');
+                                        }, 200);
+                                    }
+                                }
+                            });
+                        }, delay);
+                        
+                        delay += 600;
+                    }
+                    
+                    // Reset and repeat
+                    setTimeout(animateNetwork, 4000);
+                }
+                
+                // Start animation after a delay
+                setTimeout(animateNetwork, 1000);
+            }
+            
+            // Initialize neural network when section is visible
+            const deepspaceObserver = new IntersectionObserver(function(entries) {
+                entries.forEach(function(entry) {
+                    if (entry.isIntersecting && !entry.target.hasAttribute('data-initialized')) {
+                        entry.target.setAttribute('data-initialized', 'true');
+                        createNeuralNetwork();
+                    }
+                });
+            }, { threshold: 0.3 });
+            
+            const deepspaceSection = document.getElementById('deepspace-section');
+            if (deepspaceSection) {
+                deepspaceObserver.observe(deepspaceSection);
+            }
+            
+            // Add shooting stars occasionally
+            function createShootingStar() {
+                const shootingStar = document.createElement('div');
+                shootingStar.className = 'shooting-star';
+                shootingStar.style.left = Math.random() * 100 + '%';
+                shootingStar.style.top = Math.random() * 50 + '%';
+                document.body.appendChild(shootingStar);
+                
+                setTimeout(function() {
+                    shootingStar.remove();
+                }, 3000);
+            }
+            
+            setInterval(createShootingStar, 5000);
+            
+            // FIXED: Star Wars Crawl Observer
+            const starWarsObserver = new IntersectionObserver(function(entries) {
+                entries.forEach(function(entry) {
+                    if (entry.isIntersecting) {
+                        const wrapper = entry.target.querySelector('.content-wrapper');
+                        if (wrapper && !wrapper.classList.contains('crawl-in')) {
+                            // Small delay to ensure proper rendering
+                            setTimeout(function() {
+                                wrapper.classList.add('crawl-in');
+                            }, 100);
+                        }
+                    }
+                });
+            }, { 
+                threshold: 0.1,
+                rootMargin: '0px 0px -20% 0px'
+            });
+            
+            // Observe Star Wars sections
+            document.querySelectorAll('.star-wars-section').forEach(function(section) {
+                starWarsObserver.observe(section);
+            });
+            
+            // Enhanced parallax scrolling with zoom effect
+            let ticking = false;
+            function updateParallax() {
+                const scrolled = window.pageYOffset;
+                const windowHeight = window.innerHeight;
+                const docHeight = document.documentElement.scrollHeight;
+                const scrollPercent = scrolled / (docHeight - windowHeight);
+                
+                // Parallax for star layers
+                document.querySelectorAll('.star-layer').forEach(function(layer) {
+                    const speed = parseFloat(layer.getAttribute('data-speed'));
+                    layer.style.transform = 'translateY(' + (scrolled * speed) + 'px)';
+                });
+                
+                // Earth with mathematical formula trail
+                const earth = document.getElementById('earth');
+                if (earth) {
+                    const earthSection = document.getElementById('earth-section');
+                    const rect = earthSection.getBoundingClientRect();
+                    const sectionProgress = 1 - (rect.bottom / windowHeight);
+                    
+                    if (sectionProgress > 0 && sectionProgress < 2) {
+                        const scale = Math.max(0.3, 1 - sectionProgress * 0.5);
+                        const opacity = Math.max(0.3, 1 - sectionProgress * 0.3);
+                        earth.style.transform = 'translateY(-50%) scale(' + scale + ')';
+                        earth.style.opacity = opacity;
+                    }
+                    
+                    // Create formula trail if in view
+                    if (rect.top < windowHeight && rect.bottom > 0) {
+                        if (!earth.hasAttribute('data-formulas-created')) {
+                            earth.setAttribute('data-formulas-created', 'true');
+                            const formulas = [
+                                'M = M☉', 'R = R☉', 'L = L☉', 
+                                'T_eff', 'ρ = m/V', 'P = nkT',
+                                'κ(ρ,T)', 'r', 'm(r)', 'L_r',
+                                '∇_rad', '∇_ad', 'σT⁴',
+                                'E = mc²', 'F = GMm/r²',
+                                'dP/dr = -GMρ/r²', '∂L/∂r = 4πr²ρε'
+                            ];
+                            
+                            // Create formula elements emerging from planet
+                            formulas.forEach(function(formula, index) {
+                                setTimeout(function() {
+                                    const formulaEl = document.createElement('div');
+                                    formulaEl.className = 'formula-trail';
+                                    formulaEl.textContent = formula;
+                                    formulaEl.style.right = '250px'; // Start closer to planet edge
+                                    formulaEl.style.top = (48 + (Math.random() - 0.5) * 8) + '%'; // Center around planet
+                                    formulaEl.style.animationDelay = (index * 0.5) + 's';
+                                    formulaEl.style.fontSize = (12 + Math.random() * 6) + 'px';
+                                    earthSection.appendChild(formulaEl);
+                                    
+                                    // Remove after animation
+                                    setTimeout(function() {
+                                        formulaEl.remove();
+                                    }, 8000);
+                                }, index * 500);
+                            });
+                            
+                            // Keep creating formulas continuously
+                            setInterval(function() {
+                                const formula = formulas[Math.floor(Math.random() * formulas.length)];
+                                const formulaEl = document.createElement('div');
+                                formulaEl.className = 'formula-trail';
+                                formulaEl.textContent = formula;
+                                formulaEl.style.right = '250px'; // Start at planet edge
+                                formulaEl.style.top = (48 + (Math.random() - 0.5) * 8) + '%';
+                                formulaEl.style.fontSize = (12 + Math.random() * 6) + 'px';
+                                earthSection.appendChild(formulaEl);
+                                
+                                setTimeout(function() {
+                                    formulaEl.remove();
+                                }, 8000);
+                            }, 2000);
+                        }
+                    }
+                }
+                
+                // CCD Detector with photon absorption
+                const ccdDetector = document.getElementById('ccd-detector');
+                if (ccdDetector) {
+                    const orbitSection = document.getElementById('orbit-section');
+                    const rect = orbitSection.getBoundingClientRect();
+                    
+                    if (rect.top < windowHeight && rect.bottom > 0) {
+                        // Create photons if not already present
+                        if (!ccdDetector.hasAttribute('data-photons-created')) {
+                            ccdDetector.setAttribute('data-photons-created', 'true');
+                            
+                            // Create multiple photon streams
+                            for (let i = 0; i < 5; i++) {
+                                setInterval(function() {
+                                    const photon = document.createElement('div');
+                                    photon.className = 'photon';
+                                    photon.style.left = (20 + Math.random() * 60) + '%';
+                                    photon.style.setProperty('--drift', (Math.random() - 0.5) * 20 + 'px');
+                                    photon.style.animationDelay = Math.random() + 's';
+                                    photon.style.animationDuration = (1.5 + Math.random()) + 's';
+                                    ccdDetector.appendChild(photon);
+                                    
+                                    // Create ripple effect when photon hits
+                                    setTimeout(function() {
+                                        const pulse = document.createElement('div');
+                                        pulse.className = 'ccd-pulse';
+                                        pulse.style.left = photon.style.left;
+                                        pulse.style.bottom = '30px';
+                                        ccdDetector.appendChild(pulse);
+                                        
+                                        setTimeout(function() {
+                                            pulse.remove();
+                                        }, 1000);
+                                        
+                                        photon.remove();
+                                    }, parseFloat(photon.style.animationDuration) * 1000 - 200);
+                                }, 400 * i + Math.random() * 1000);
+                            }
+                        }
+                    }
+                }
+                
+                // Galaxy rotation increases as you approach
+                const galaxy = document.getElementById('galaxy');
+                if (galaxy) {
+                    const galaxySection = document.getElementById('galaxy-section');
+                    const rect = galaxySection.getBoundingClientRect();
+                    const sectionProgress = 1 - (rect.top / windowHeight);
+                    
+                    if (sectionProgress > 0 && sectionProgress < 1) {
+                        const rotation = scrolled * 0.05;
+                        const scale = 1 + sectionProgress * 0.3;
+                        galaxy.style.transform = 'translateY(-50%) rotate(' + rotation + 'deg) scale(' + scale + ')';
+                    }
+                }
+                
+                // Black hole grows and warps space as you approach
+                const blackhole = document.getElementById('blackhole');
+                if (blackhole) {
+                    const bhSection = document.getElementById('blackhole-section');
+                    const rect = bhSection.getBoundingClientRect();
+                    const sectionProgress = 1 - (rect.top / windowHeight);
+                    
+                    if (sectionProgress > 0 && sectionProgress < 1) {
+                        const scale = 1 + sectionProgress * 2;
+                        const rotation = scrolled * 0.02;
+                        blackhole.style.transform = 'translate(-50%, -50%) scale(' + scale + ') rotate(' + rotation + 'deg)';
+                        
+                        // Warp effect on background
+                        if (sectionProgress > 0.5) {
+                            bhSection.style.background = 'radial-gradient(circle at center, rgba(0,0,0,' + sectionProgress + ') 0%, transparent 50%)';
+                        }
+                    }
+                }
+                
+                // Create feeling of acceleration through space
+                if (scrollPercent > 0.3) {
+                    const speed = Math.min(5, scrollPercent * 10);
+                    document.querySelectorAll('.star').forEach(function(star, index) {
+                        if (index % 3 === 0) {
+                            star.style.animationDuration = (5 - speed) + 's';
+                        }
+                    });
+                }
+                
+                ticking = false;
+            }
+            
+            function requestTick() {
+                if (!ticking) {
+                    window.requestAnimationFrame(updateParallax);
+                    ticking = true;
+                }
+            }
+            
+            window.addEventListener('scroll', requestTick);
+            
+            // Scroll progress and navigation
+            window.addEventListener('scroll', function() {
+                const scrolled = window.pageYOffset;
+                const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+                const scrollPercent = (scrolled / maxScroll) * 100;
+                document.getElementById('progress-bar').style.width = scrollPercent + '%';
+                
+                // Update active nav dot with smooth transition
+                const sections = document.querySelectorAll('.section');
+                const navDots = document.querySelectorAll('.nav-dot');
+                sections.forEach(function(section, index) {
+                    const rect = section.getBoundingClientRect();
+                    if (rect.top <= window.innerHeight / 2 && rect.bottom >= window.innerHeight / 2) {
+                        navDots.forEach(function(dot) { dot.classList.remove('active'); });
+                        if (navDots[index]) {
+                            navDots[index].classList.add('active');
+                        }
+                        
+                        // Add section-specific effects
+                        document.body.className = 'section-' + index;
+                    }
+                });
+                
+                requestTick();
+            });
+            
+            // Nav dot clicks - updated for new section count
+            document.querySelectorAll('.nav-dot').forEach(function(dot, index) {
+                dot.addEventListener('click', function() {
+                    const sections = document.querySelectorAll('.section');
+                    if (sections[index]) {
+                        sections[index].scrollIntoView({ behavior: 'smooth' });
+                    }
+                });
+            });
+            
+            // Content fade in on scroll for regular sections (NOT Star Wars sections)
+            const observer = new IntersectionObserver(function(entries) {
+                entries.forEach(function(entry) {
+                    if (entry.isIntersecting) {
+                        const wrapper = entry.target;
+                        // Only add visible class to non-Star Wars sections
+                        const parentSection = wrapper.closest('.section');
+                        if (!parentSection.classList.contains('star-wars-section')) {
+                            wrapper.classList.add('visible');
+                        }
+                    }
+                });
+            }, { threshold: 0.3 });
+            
+            // Only observe content wrappers that aren't in Star Wars sections
+            document.querySelectorAll('.content-wrapper').forEach(function(el) {
+                const parentSection = el.closest('.section');
+                if (!parentSection.classList.contains('star-wars-section')) {
+                    observer.observe(el);
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
